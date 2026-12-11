@@ -34,7 +34,13 @@ results <- runAnalysis("itemResponseTheoryDichotomous", "binary.csv", options)
 
 test_that("Differential Item Functioning (DIF) (Rasch, binary.csv)", {
   table <- results[["results"]][["tableDifAnalysis"]]
-  jaspTools::expect_snapshot_table(table, "differential-item-functioning-dif-rasch-binary-csv")
+  # Windows and Linux likelihood statistics differ by up to 2.1e-8.
+  likelihoodTolerance <- list(atol = 2.5e-8)
+  jaspTools::expect_snapshot_table(
+    table, "differential-item-functioning-dif-rasch-binary-csv",
+    columns = list(aic = likelihoodTolerance, sabic = likelihoodTolerance,
+                   x2 = likelihoodTolerance, p = list(rtol = 6e-8))
+  )
 })
 
 test_that("Additional Fit Statistics (Rasch, binary.csv)", {
@@ -85,7 +91,9 @@ test_that("Additional Fit Statistics (Rasch, binary2.csv)", {
 
 test_that("Item Information (Rasch, binary2.csv)", {
   table <- results[["results"]][["tableItemStatistics"]]
-  jaspTools::expect_snapshot_table(table, "item-information-rasch-binary2-csv")
+  # Near-zero difficulty estimates differ by up to 1.9e-9 across Windows and Linux.
+  jaspTools::expect_snapshot_table(table, "item-information-rasch-binary2-csv",
+                                  columns = list("Difficulty b" = list(atol = 2.5e-9)))
 })
 
 test_that("Model Summary (Rasch, binary2.csv)", {
