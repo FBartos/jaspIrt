@@ -40,12 +40,12 @@ test_that("Histogram of Latent Ability plot matches", {
 
 test_that("Differential Item Functioning (DIF) (partial credit, nominal.csv)", {
   table <- results[["results"]][["tableDifAnalysis"]]
-  # The AIC difference of 6.98e-6 on macOS propagates to the other likelihood statistics.
-  likelihoodTolerance <- list(atol = 7.5e-6)
+  # OpenBLAS kernels give AIC differences up to 1.02e-5, shared by the other likelihood statistics.
+  likelihoodTolerance <- list(atol = 1.1e-5)
   jaspTools::expect_snapshot_table(
     table, "differential-item-functioning-dif-partial-credit-nominal-csv",
     columns = list(aic = likelihoodTolerance, bic = likelihoodTolerance, hq = likelihoodTolerance,
-                   sabic = likelihoodTolerance, x2 = likelihoodTolerance, p = list(rtol = 3e-6))
+                   sabic = likelihoodTolerance, x2 = likelihoodTolerance, p = list(rtol = 4.2e-6))
   )
 })
 
@@ -261,10 +261,10 @@ test_that("Item Information (rating scale, nominal.csv)", {
 
 test_that("Model Summary (rating scale, nominal.csv)", {
   table <- results[["results"]][["tableSummary"]]
-  # M2 differs by up to 2.1e-5 across the observed platforms, changing the chi-squared p-value.
+  # M2 differs by up to 6.84e-5 across OpenBLAS kernels, changing the chi-squared p-value.
   jaspTools::expect_snapshot_table(
     table, "model-summary-rating-scale-nominal-csv",
-    columns = list(m2 = list(atol = 3e-5), p = list(rtol = 4e-6))
+    columns = list(m2 = list(atol = 7.5e-5), p = list(rtol = 8.5e-6))
   )
 })
 
@@ -436,7 +436,8 @@ test_that("Item Information (graded responses, nominal.csv)", {
   table <- results[["results"]][["tableItemStatistics"]]
   jaspTools::expect_snapshot_table(
     table, "item-information-graded-responses-nominal-csv",
-    columns = list("Difficulty b2" = list(atol = 1.1e-9), "Difficulty b3" = list(atol = 1.5e-9))
+    columns = list("Difficulty b1" = list(atol = 1.2e-9), "Difficulty b2" = list(atol = 1.1e-9),
+                   "Difficulty b3" = list(atol = 1.5e-9))
   )
 })
 
