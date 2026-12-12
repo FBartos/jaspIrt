@@ -438,7 +438,7 @@ test_that("Item Information (graded responses, nominal.csv)", {
     table, "item-information-graded-responses-nominal-csv",
     # macOS shifts the graded thresholds by about 1e-9 near zero.
     columns = list("Difficulty b1" = list(atol = 2e-9), "Difficulty b2" = list(atol = 2e-9),
-                   "Difficulty b3" = list(atol = 2e-9))
+                   "Difficulty b3" = list(atol = 2e-9), "Difficulty b4" = list(atol = 2e-9))
   )
 })
 
