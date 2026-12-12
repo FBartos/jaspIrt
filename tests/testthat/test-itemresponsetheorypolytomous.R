@@ -40,12 +40,12 @@ test_that("Histogram of Latent Ability plot matches", {
 
 test_that("Differential Item Functioning (DIF) (partial credit, nominal.csv)", {
   table <- results[["results"]][["tableDifAnalysis"]]
-  # Windows and Linux likelihood statistics differ by up to 2e-6.
-  likelihoodTolerance <- list(atol = 2.5e-6)
+  # An AIC difference of 4.3e-6 on hosted Ubuntu propagates to the other likelihood statistics.
+  likelihoodTolerance <- list(atol = 5e-6)
   jaspTools::expect_snapshot_table(
     table, "differential-item-functioning-dif-partial-credit-nominal-csv",
     columns = list(aic = likelihoodTolerance, bic = likelihoodTolerance, hq = likelihoodTolerance,
-                   sabic = likelihoodTolerance, x2 = likelihoodTolerance, p = list(rtol = 8e-7))
+                   sabic = likelihoodTolerance, x2 = likelihoodTolerance, p = list(rtol = 2e-6))
   )
 })
 
@@ -98,23 +98,27 @@ test_that("Histogram of Latent Ability plot matches", {
 
 test_that("Additional Fit Statistics (partial credit, nominal2.csv)", {
   table <- results[["results"]][["tableFitStatistics"]]
-  jaspTools::expect_snapshot_table(table, "additional-fit-statistics-partial-credit-nominal2-csv")
+  jaspTools::expect_snapshot_table(table, "additional-fit-statistics-partial-credit-nominal2-csv",
+                                  columns = list(rmsea = list(rtol = 2e-8)))
 })
 
 test_that("Item Information (partial credit, nominal2.csv)", {
   table <- results[["results"]][["tableItemStatistics"]]
-  # The largest cross-platform difficulty difference is 3.2e-8.
+  # Near-zero difficulties differ by up to 3.2e-8 in the Ubuntu comparisons.
   jaspTools::expect_snapshot_table(
     table, "item-information-partial-credit-nominal2-csv",
-    columns = list("Difficulty b1" = list(atol = 4e-8), "Difficulty b2" = list(atol = 1e-8),
+    columns = list("Difficulty b1" = list(atol = 4e-8), "Difficulty b2" = list(atol = 1.5e-8),
                    "Difficulty b3" = list(atol = 1e-8), rmsea = list(rtol = 3e-8))
   )
 })
 
 test_that("Model Summary (partial credit, nominal2.csv)", {
   table <- results[["results"]][["tableSummary"]]
-  jaspTools::expect_snapshot_table(table, "model-summary-partial-credit-nominal2-csv",
-                                  columns = list(p = list(rtol = 4e-8)))
+  # Hosted macOS M2 differs by 8.2e-5. The p-value follows the chi-squared tail with 4 df.
+  jaspTools::expect_snapshot_table(
+    table, "model-summary-partial-credit-nominal2-csv",
+    columns = list(m2 = list(atol = 1e-4), p = list(rtol = 4.5e-5))
+  )
 })
 
 # Consistency test 3, file: nominal.csv, model: generalized partial credit #####
@@ -249,7 +253,11 @@ test_that("Item Information (rating scale, nominal.csv)", {
 
 test_that("Model Summary (rating scale, nominal.csv)", {
   table <- results[["results"]][["tableSummary"]]
-  jaspTools::expect_snapshot_table(table, "model-summary-rating-scale-nominal-csv")
+  # M2 differs by up to 2.1e-5 across the observed platforms, changing the chi-squared p-value.
+  jaspTools::expect_snapshot_table(
+    table, "model-summary-rating-scale-nominal-csv",
+    columns = list(m2 = list(atol = 3e-5), p = list(rtol = 4e-6))
+  )
 })
 
 # Consistency test 6, file: nominal2.csv, model: rating scale ##################
@@ -328,7 +336,8 @@ test_that("Histogram of Latent Ability plot matches", {
 
 test_that("Item Information (generalized rating scale, nominal.csv)", {
   table <- results[["results"]][["tableItemStatistics"]]
-  jaspTools::expect_snapshot_table(table, "item-information-generalized-rating-scale-nominal-csv")
+  jaspTools::expect_snapshot_table(table, "item-information-generalized-rating-scale-nominal-csv",
+                                  columns = list(rmsea = list(atol = 1e-10)))
 })
 
 test_that("Model Summary (generalized rating scale, nominal.csv)", {
@@ -417,10 +426,9 @@ test_that("Additional Fit Statistics (graded responses, nominal.csv)", {
 
 test_that("Item Information (graded responses, nominal.csv)", {
   table <- results[["results"]][["tableItemStatistics"]]
-  difficultyTolerance <- list(atol = 9e-10)
   jaspTools::expect_snapshot_table(
     table, "item-information-graded-responses-nominal-csv",
-    columns = list("Difficulty b2" = difficultyTolerance, "Difficulty b3" = difficultyTolerance)
+    columns = list("Difficulty b2" = list(atol = 9e-10), "Difficulty b3" = list(atol = 1.5e-9))
   )
 })
 
@@ -468,7 +476,8 @@ test_that("Additional Fit Statistics (graded responses, nominal2.csv)", {
 
 test_that("Item Information (graded responses, nominal2.csv)", {
   table <- results[["results"]][["tableItemStatistics"]]
-  jaspTools::expect_snapshot_table(table, "item-information-graded-responses-nominal2-csv")
+  jaspTools::expect_snapshot_table(table, "item-information-graded-responses-nominal2-csv",
+                                  columns = list("Difficulty b3" = list(atol = 5e-10)))
 })
 
 test_that("Model Summary (graded responses, nominal2.csv)", {
