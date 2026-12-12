@@ -40,12 +40,12 @@ test_that("Histogram of Latent Ability plot matches", {
 
 test_that("Differential Item Functioning (DIF) (partial credit, nominal.csv)", {
   table <- results[["results"]][["tableDifAnalysis"]]
-  # An AIC difference of 4.3e-6 on hosted Ubuntu propagates to the other likelihood statistics.
-  likelihoodTolerance <- list(atol = 5e-6)
+  # The AIC difference of 6.98e-6 on macOS propagates to the other likelihood statistics.
+  likelihoodTolerance <- list(atol = 7.5e-6)
   jaspTools::expect_snapshot_table(
     table, "differential-item-functioning-dif-partial-credit-nominal-csv",
     columns = list(aic = likelihoodTolerance, bic = likelihoodTolerance, hq = likelihoodTolerance,
-                   sabic = likelihoodTolerance, x2 = likelihoodTolerance, p = list(rtol = 2e-6))
+                   sabic = likelihoodTolerance, x2 = likelihoodTolerance, p = list(rtol = 3e-6))
   )
 })
 
@@ -61,7 +61,9 @@ test_that("Item Information (partial credit, nominal.csv)", {
 
 test_that("Model Summary (partial credit, nominal.csv)", {
   table <- results[["results"]][["tableSummary"]]
-  jaspTools::expect_snapshot_table(table, "model-summary-partial-credit-nominal-csv")
+  # On macOS M2 differs by 4.08e-4. The p-value follows the chi-squared tail with 3 df.
+  jaspTools::expect_snapshot_table(table, "model-summary-partial-credit-nominal-csv",
+                                  columns = list(m2 = list(atol = 4.5e-4), p = list(rtol = 1.8e-4)))
 })
 
 # Consistency test 2, file: nominal2.csv, model: partial credit ################
@@ -104,11 +106,12 @@ test_that("Additional Fit Statistics (partial credit, nominal2.csv)", {
 
 test_that("Item Information (partial credit, nominal2.csv)", {
   table <- results[["results"]][["tableItemStatistics"]]
-  # Near-zero difficulties differ by up to 3.2e-8 in the Ubuntu comparisons.
+  # With OpenBLAS 0.3.32 the largest difficulty difference is 6.93e-8.
   jaspTools::expect_snapshot_table(
     table, "item-information-partial-credit-nominal2-csv",
-    columns = list("Difficulty b1" = list(atol = 4e-8), "Difficulty b2" = list(atol = 1.5e-8),
-                   "Difficulty b3" = list(atol = 1e-8), rmsea = list(rtol = 3e-8))
+    columns = list("Difficulty b1" = list(atol = 7.5e-8), "Difficulty b2" = list(atol = 1.8e-8),
+                   "Difficulty b3" = list(atol = 1.8e-8), "Difficulty b4" = list(atol = 6e-9),
+                   p = list(rtol = 2e-8), rmsea = list(rtol = 6e-8))
   )
 })
 
@@ -248,7 +251,12 @@ test_that("Histogram of Latent Ability plot matches", {
 
 test_that("Item Information (rating scale, nominal.csv)", {
   table <- results[["results"]][["tableItemStatistics"]]
-  jaspTools::expect_snapshot_table(table, "item-information-rating-scale-nominal-csv")
+  # With OpenBLAS 0.3.32, the two middle thresholds and difficulty differ by up to 3.4e-9.
+  jaspTools::expect_snapshot_table(
+    table, "item-information-rating-scale-nominal-csv",
+    columns = list("Threshold 2" = list(atol = 3.8e-9), "Threshold 3" = list(atol = 3.8e-9),
+                   "Difficulty b" = list(atol = 1.8e-9))
+  )
 })
 
 test_that("Model Summary (rating scale, nominal.csv)", {
@@ -428,7 +436,7 @@ test_that("Item Information (graded responses, nominal.csv)", {
   table <- results[["results"]][["tableItemStatistics"]]
   jaspTools::expect_snapshot_table(
     table, "item-information-graded-responses-nominal-csv",
-    columns = list("Difficulty b2" = list(atol = 9e-10), "Difficulty b3" = list(atol = 1.5e-9))
+    columns = list("Difficulty b2" = list(atol = 1.1e-9), "Difficulty b3" = list(atol = 1.5e-9))
   )
 })
 
@@ -476,8 +484,10 @@ test_that("Additional Fit Statistics (graded responses, nominal2.csv)", {
 
 test_that("Item Information (graded responses, nominal2.csv)", {
   table <- results[["results"]][["tableItemStatistics"]]
-  jaspTools::expect_snapshot_table(table, "item-information-graded-responses-nominal2-csv",
-                                  columns = list("Difficulty b3" = list(atol = 5e-10)))
+  jaspTools::expect_snapshot_table(
+    table, "item-information-graded-responses-nominal2-csv",
+    columns = list("Difficulty b1" = list(atol = 4e-10), "Difficulty b3" = list(atol = 5e-10))
+  )
 })
 
 test_that("Model Summary (graded responses, nominal2.csv)", {

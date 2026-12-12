@@ -55,7 +55,9 @@ test_that("Item Information (Rasch, binary.csv)", {
 
 test_that("Model Summary (Rasch, binary.csv)", {
   table <- results[["results"]][["tableSummary"]]
-  jaspTools::expect_snapshot_table(table, "model-summary-rasch-binary-csv")
+  # On macOS M2 differs by 8.64e-4. The p-value follows the chi-squared tail with 902 df.
+  jaspTools::expect_snapshot_table(table, "model-summary-rasch-binary-csv",
+                                  columns = list(m2 = list(atol = 1e-3), p = list(rtol = 1.2e-5)))
 })
 
 # Consistency test 2, file: binary2.csv, model: Rasch ##########################
@@ -98,7 +100,9 @@ test_that("Item Information (Rasch, binary2.csv)", {
 
 test_that("Model Summary (Rasch, binary2.csv)", {
   table <- results[["results"]][["tableSummary"]]
-  jaspTools::expect_snapshot_table(table, "model-summary-rasch-binary2-csv")
+  # On macOS M2 differs by 1.31e-4. The p-value follows the chi-squared tail with 189 df.
+  jaspTools::expect_snapshot_table(table, "model-summary-rasch-binary2-csv",
+                                  columns = list(m2 = list(atol = 1.5e-4), p = list(rtol = 8e-6)))
 })
 
 # Consistency test 3, file: binary.csv, model: 2pl #############################
