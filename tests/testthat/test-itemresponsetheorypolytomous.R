@@ -436,8 +436,9 @@ test_that("Item Information (graded responses, nominal.csv)", {
   table <- results[["results"]][["tableItemStatistics"]]
   jaspTools::expect_snapshot_table(
     table, "item-information-graded-responses-nominal-csv",
-    columns = list("Difficulty b1" = list(atol = 1.2e-9), "Difficulty b2" = list(atol = 1.1e-9),
-                   "Difficulty b3" = list(atol = 1.5e-9))
+    # macOS shifts the graded thresholds by about 1e-9 near zero.
+    columns = list("Difficulty b1" = list(atol = 2e-9), "Difficulty b2" = list(atol = 2e-9),
+                   "Difficulty b3" = list(atol = 2e-9))
   )
 })
 
